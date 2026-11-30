@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BackendResponseError } from '@/shared/api/backendResponseError';
+import { getParsedApiResponse } from './getParsedApiResponse';
 
 interface ApiRequestOptions<ResponseSchema extends z.ZodType> {
   responseValidationSchema: ResponseSchema;
@@ -31,35 +31,9 @@ export const apiRequest: ApiRequestFunction = async (fetchInput, fetchInitOption
     });
   }
 
-  if (!response.ok) {
-    throw await BackendResponseError.parse(response, apiRequestOptions.fallbackErrorMessage);
-  }
-
-  let responseBody: unknown;
-
-  if (response.status === 204) {
-    responseBody = undefined;
-  } else {
-    try {
-      responseBody = await response.json();
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        throw error;
-      }
-
-      throw new Error('Unable to parse the response body', {
-        cause: error,
-      });
-    }
-  }
-
-  const parsedResponseBody = apiRequestOptions.responseValidationSchema.safeParse(responseBody);
-
-  if (!parsedResponseBody.success) {
-    throw new Error('Response body is malformed', {
-      cause: parsedResponseBody.error,
-    });
-  }
-
-  return parsedResponseBody.data;
+  return getParsedApiResponse(
+    response,
+    apiRequestOptions.responseValidationSchema,
+    apiRequestOptions.fallbackErrorMessage,
+  );
 };
