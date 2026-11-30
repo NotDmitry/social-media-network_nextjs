@@ -15,7 +15,7 @@
     "test:once": "vitest run",
     "test:browser": "vitest --project browser",
     "test:unit": "vitest run --project unit",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run build && playwright test"
   },
   "lint-staged": {
     "*.{ts,tsx}": [
