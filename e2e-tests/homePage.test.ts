@@ -87,20 +87,20 @@ test.describe('Home Page new authenticated user\'s actions', () => {
     await expect(likeButton).toBeEnabled();
     await expect(likeButton).toContainText(/\d+/);
     const initialLikesCount = parseActivityCount(await likeButton.textContent());
+    const expectedLikesCount = initialLikesCount + 1;
 
     // Act
     await likeButton.click();
 
     // Assert
-    const likesCountAfterClick = parseActivityCount(await likeButton.textContent());
-    expect(likesCountAfterClick).toBe(initialLikesCount + 1);
+    await expect(likeButton).toContainText(new RegExp(`\\b${expectedLikesCount}\\b`));
+    await expect(likeButton).toBeEnabled();
 
     // Act
     await page.reload();
 
     // Assert
-    const likesCountAfterReload = parseActivityCount(await likeButton.textContent());
-    expect(likesCountAfterReload).toBe(likesCountAfterClick);
+    await expect(likeButton).toContainText(new RegExp(`\\b${expectedLikesCount}\\b`));
   });
 
   test('creates a new post with the description from quick post input field', async ({ page }) => {
@@ -193,8 +193,7 @@ test.describe('Home Page new authenticated user\'s actions', () => {
     // Assert
     await expect(newComment).toBeVisible();
     await expect(deleteCommentButton).toBeVisible();
-    const commentsCountAfterCreation = parseActivityCount(await toggleCommentsButton.textContent());
-    expect(commentsCountAfterCreation).toBe(initialCommentsCount + 1);
+    await expect(toggleCommentsButton).toContainText(new RegExp(`\\b${initialCommentsCount + 1}\\b`));
 
     // Act
     await deleteCommentButton.click();
@@ -202,8 +201,7 @@ test.describe('Home Page new authenticated user\'s actions', () => {
     // Assert
     await expect(deleteSuccessAlert).toBeVisible();
     await expect(newComment).not.toBeAttached();
-    const commentsCountAfterDeletion = parseActivityCount(await toggleCommentsButton.textContent());
-    expect(commentsCountAfterDeletion).toBe(initialCommentsCount);
+    await expect(toggleCommentsButton).toContainText(new RegExp(`\\b${initialCommentsCount}\\b`));
 
     // Act
     await page.reload();
@@ -211,7 +209,6 @@ test.describe('Home Page new authenticated user\'s actions', () => {
 
     // Assert
     await expect(newComment).not.toBeAttached();
-    const commentsCountAfterReload = parseActivityCount(await toggleCommentsButton.textContent());
-    expect(commentsCountAfterReload).toBe(initialCommentsCount);
+    await expect(toggleCommentsButton).toContainText(new RegExp(`\\b${initialCommentsCount}\\b`));
   });
 });
